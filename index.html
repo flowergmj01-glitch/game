@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中高階日語單字特訓大廳 (N3-N2)</title>
+    <style>
+        /* === 馬卡龍色系主題 === */
+        :root {
+            --hub-bg: #fdf6fb; /* 櫻花粉白 */
+            --card-bg: #ffffff;
+            --accent: #b19cd9; /* 淺紫羅蘭 */
+            --accent-dark: #9370db; 
+            --text: #4a4a4a;
+            --sidebar-bg: #e6e6fa; /* 薰衣草紫 */
+        }
+        body { margin: 0; padding: 0; font-family: 'Microsoft JhengHei', sans-serif; background-color: var(--hub-bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
+
+        /* === 總計分板 (左側) 樣式 === */
+        #sidebar { width: 280px; min-width: 280px; background: var(--sidebar-bg); border-right: 3px solid #d8bfd8; display: flex; flex-direction: column; padding: 20px; box-sizing: border-box; overflow-y: auto; z-index: 10000; box-shadow: 2px 0 10px rgba(147, 112, 219, 0.1); }
+        .sidebar-title { color: var(--accent-dark); font-size: 1.5rem; margin: 0 0 20px 0; text-align: center; font-weight: bold; border-bottom: 2px dashed #b19cd9; padding-bottom: 15px; }
+        .score-card { background: var(--card-bg); border: 2px solid #e0b0ff; border-radius: 12px; padding: 15px; margin-bottom: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .score-header { display: flex; justify-content: center; align-items: center; margin-bottom: 15px; background: #f8f0ff; padding: 8px; border-radius: 6px; border: 1px solid #e0b0ff; position: relative; }
+        .player-name-display { color: var(--accent-dark); font-size: 1.1rem; font-weight: bold; text-align: center; letter-spacing: 1px; }
+        .edit-btn { position: absolute; right: 10px; top: 50%; transform: translateY(-50%) scaleX(-1); cursor: pointer; font-size: 1.2rem; color: #b19cd9; transition: 0.2s; display: inline-block; }
+        .edit-btn:hover { color: var(--accent-dark); }
+        .add-hero-btn { width: 100%; padding: 12px; background: #fff; border: 2px dashed #b19cd9; color: var(--accent-dark); border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: 0.2s; margin-bottom: 15px; }
+        .add-hero-btn:hover { border-color: var(--accent-dark); background: #fdf6fb; transform: translateY(-2px); }
+        .score-body { display: flex; justify-content: space-between; align-items: center; }
+        .score-btn { width: 40px; height: 40px; border-radius: 8px; border: none; background: #e0b0ff; color: #fff; font-size: 1.5rem; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .score-btn:hover { background: var(--accent-dark); }
+        .score-val { font-size: 2rem; font-weight: bold; color: var(--accent-dark); width: 60px; text-align: center; }
+        .sidebar-bottom-actions { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+        .reset-btn { width: 100%; padding: 10px; background: transparent; border: 2px solid #ffb7c5; color: #e74c3c; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .reset-btn:hover { background: #ffb7c5; color: #fff; }
+
+        /* === 主內容區 (右側) 樣式 === */
+        #main-content { flex: 1; position: relative; overflow-x: hidden; overflow-y: auto; background-color: var(--hub-bg); }
+        #hub-screen { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px; box-sizing: border-box; }
+        .hub-header { text-align: center; margin-bottom: 30px; margin-top: 20px; }
+        .hub-header h1 { font-size: 2.5rem; margin: 0; letter-spacing: 2px; color: var(--accent-dark); text-shadow: 2px 2px 0px rgba(255,183,197,0.5); }
+        .hub-header p { font-size: 1.2rem; color: #7f8c8d; margin-top: 10px; font-weight: bold; }
+        .game-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; width: 100%; max-width: 900px; margin-top: 20px; }
+        .game-card { background: var(--card-bg); border-radius: 15px; padding: 20px; cursor: pointer; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); border: 3px solid #f8f0ff; box-shadow: 0 8px 15px rgba(177, 156, 217, 0.15); display: flex; flex-direction: row; align-items: center; gap: 20px; min-height: 100px; }
+        .game-card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 12px 25px rgba(177, 156, 217, 0.3); }
+        .game-icon { font-size: 3.5rem; margin: 0; line-height: 1; flex-shrink: 0; filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.1)); }
+        .game-info { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 8px; overflow: hidden; flex: 1; }
+        .game-header { display: flex; align-items: center; gap: 8px; }
+        .game-title { font-size: 1.5rem; font-weight: bold; margin: 0; color: var(--accent-dark); white-space: nowrap; }
+        .game-desc { font-size: 1rem; color: #7f8c8d; margin: 0; line-height: 1.4; }
+        .module-tag { font-size: 0.8rem; font-weight: bold; padding: 4px 10px; border-radius: 8px; display: inline-block; margin: 0; }
+        .tag-coop { background: #ffe4e1; color: #d87093; border: 1px solid #d87093; }
+        .tag-solo { background: #e6e6fa; color: #9370db; border: 1px solid #9370db; }
+
+        /* === 遊戲執行介面 === */
+        #player-screen { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 9999; }
+        #game-frame { width: 100%; height: 100%; border: none; background: #fdf6fb; }
+        .btn-exit { position: absolute; top: 20px; left: 20px; background: var(--accent-dark); color: white; border: 2px solid #fff; padding: 10px 20px; font-size: 1.1rem; font-weight: bold; border-radius: 30px; cursor: pointer; z-index: 10000; transition: 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.3); display: flex; align-items: center; gap: 8px; }
+        .btn-exit:hover { background: #7b68ee; transform: scale(1.05); }
+
+        body.solo-mode .add-hero-btn { display: none !important; }
+    </style>
+</head>
+<body>
+    <div id="sidebar">
+        <h2 class="sidebar-title">🌸 學習名冊</h2>
+        <div id="score-cards"></div>
+        <div class="sidebar-bottom-actions">
+            <button class="reset-btn" onclick="resetScores()">🔄 分數歸零</button>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <div id="hub-screen">
+            <div class="hub-header">
+                <h1>🎌 中高階日語特訓大廳 🎌</h1>
+                <p>N3～N2 核心字彙大考驗 (共 105 題)</p>
+            </div>
+            <div class="game-grid">
+                <div class="game-card" onclick="launchGame('poke')">
+                    <div class="game-icon">🃏</div>
+                    <div class="game-info">
+                        <div class="game-header">
+                            <div class="game-title">命運卡牌</div>
+                            <div class="module-tag tag-solo">[個人競賽]</div>
+                        </div>
+                        <div class="game-desc">翻開魔法卡牌，瞬間判斷出正確的中文意思。</div>
+                    </div>
+                </div>
+
+                <div class="game-card" onclick="launchGame('bdama')">
+                    <div class="game-icon">🍬</div>
+                    <div class="game-info">
+                        <div class="game-header">
+                            <div class="game-title">糖果罐罐</div>
+                            <div class="module-tag tag-solo">[個人競賽]</div>
+                        </div>
+                        <div class="game-desc">客人指定中文，請在糖果池中找出對應的日文單字。</div>
+                    </div>
+                </div>
+
+                <div class="game-card" onclick="launchGame('gacya')">
+                    <div class="game-icon">🎰</div>
+                    <div class="game-info">
+                        <div class="game-header">
+                            <div class="game-title">魔法扭蛋</div>
+                            <div class="module-tag tag-solo">[個人競賽]</div>
+                        </div>
+                        <div class="game-desc">依據精靈們的中文需求，精準分配掉落的單字球。</div>
+                    </div>
+                </div>
+
+                <div class="game-card" onclick="launchGame('bomb')">
+                    <div class="game-icon">💣</div>
+                    <div class="game-info">
+                        <div class="game-header">
+                            <div class="game-title">拆彈專家</div>
+                            <div class="module-tag tag-coop">[團隊合作]</div>
+                        </div>
+                        <div class="game-desc">找出指令對應的「平假名」電線，限時剪斷拆彈！</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="player-screen">
+            <button class="btn-exit" onclick="exitGame()"><span>◀</span> 返回大廳</button>
+            <iframe id="game-frame" allowfullscreen></iframe>
+        </div>
+    </div>
+
+    <!-- N3/N2 單字庫 (共 105 題，加入 kana) -->
+    <script>
+        window.globalVocab = [
+            {jp: '環境', kana: 'かんきょう', zh: '環境'}, {jp: '影響', kana: 'えいきょう', zh: '影響'}, {jp: '複雑', kana: 'ふくざつ', zh: '複雜'}, {jp: '経験', kana: 'けいけん', zh: '經驗'},
+            {jp: '準備', kana: 'じゅんび', zh: '準備'}, {jp: '解決', kana: 'かいけつ', zh: '解決'}, {jp: '努力', kana: 'どりょく', zh: '努力'}, {jp: '責任', kana: 'せきにん', zh: '責任'},
+            {jp: '種類', kana: 'しゅるい', zh: '種類'}, {jp: '理由', kana: 'りゆう', zh: '理由'}, {jp: '相談', kana: 'そうだん', zh: '商量'}, {jp: '意見', kana: 'いけん', zh: '意見'},
+            {jp: '趣味', kana: 'しゅみ', zh: '興趣'}, {jp: '興味', kana: 'きょうみ', zh: '興趣/關心'}, {jp: '目的', kana: 'もくてき', zh: '目的'}, {jp: '失敗', kana: 'しっぱい', zh: '失敗'},
+            {jp: '成功', kana: 'せいこう', zh: '成功'}, {jp: '理解', kana: 'りかい', zh: '理解'}, {jp: '注意', kana: 'ちゅうい', zh: '注意'}, {jp: '危険', kana: 'きけん', zh: '危險'},
+            {jp: '安全', kana: 'あんぜん', zh: '安全'}, {jp: '健康', kana: 'けんこう', zh: '健康'}, {jp: '関係', kana: 'かんけい', zh: '關係'}, {jp: '結果', kana: 'けっか', zh: '結果'},
+            {jp: '原因', kana: 'げんいん', zh: '原因'}, {jp: '紹介', kana: 'しょうかい', zh: '介紹'}, {jp: '連絡', kana: 'れんらく', zh: '聯絡'}, {jp: '約束', kana: 'やくそく', zh: '約定'},
+            {jp: '予定', kana: 'よてい', zh: '預定'}, {jp: '案内', kana: 'あんない', zh: '引導'}, {jp: '説明', kana: 'せつめい', zh: '說明'}, {jp: '確認', kana: 'かくにん', zh: '確認'},
+            {jp: '注文', kana: 'ちゅうもん', zh: '點餐/訂購'}, {jp: '料金', kana: 'りょうきん', zh: '費用'}, {jp: '値段', kana: 'ねだん', zh: '價格'}, {jp: '価値', kana: 'かち', zh: '價值'},
+            {jp: '経済', kana: 'けいざい', zh: '經濟'}, {jp: '政治', kana: 'せいじ', zh: '政治'}, {jp: '社会', kana: 'しゃかい', zh: '社會'}, {jp: '文化', kana: 'ぶんか', zh: '文化'},
+            {jp: '歴史', kana: 'れきし', zh: '歷史'}, {jp: '教育', kana: 'きょういく', zh: '教育'}, {jp: '科学', kana: 'かがく', zh: '科學'}, {jp: '技術', kana: 'ぎじゅつ', zh: '技術'},
+            {jp: '情報', kana: 'じょうほう', zh: '情報/資訊'}, {jp: '規則', kana: 'きそく', zh: '規則'}, {jp: '法律', kana: 'ほうりつ', zh: '法律'}, {jp: '制度', kana: 'せいど', zh: '制度'},
+            {jp: '権利', kana: 'けんり', zh: '權利'}, {jp: '義務', kana: 'ぎむ', zh: '義務'}, {jp: '方法', kana: 'ほうほう', zh: '方法'}, {jp: '技術', kana: 'ぎじゅつ', zh: '技術'},
+            {jp: '態度', kana: 'たいど', zh: '態度'}, {jp: '性格', kana: 'せいかく', zh: '性格'}, {jp: '感情', kana: 'かんじょう', zh: '感情'}, {jp: '記憶', kana: 'きおく', zh: '記憶'},
+            {jp: '想像', kana: 'そうぞう', zh: '想像'}, {jp: '希望', kana: 'きぼう', zh: '希望'}, {jp: '夢', kana: 'ゆめ', zh: '夢想'}, {jp: '現実', kana: 'げんじつ', zh: '現實'},
+            {jp: '事実', kana: 'げんじつ', zh: '事實'}, {jp: '真実', kana: 'しんじつ', zh: '真相'}, {jp: '嘘', kana: 'うそ', zh: '謊言'}, {jp: '秘密', kana: 'ひみつ', zh: '秘密'},
+            {jp: '自然', kana: 'しぜん', zh: '自然'}, {jp: '宇宙', kana: 'うちゅう', zh: '宇宙'}, {jp: '地球', kana: 'ちきゅう', zh: '地球'}, {jp: '世界', kana: 'せかい', zh: '世界'},
+            {jp: '国家', kana: 'こっか', zh: '國家'}, {jp: '地域', kana: 'ちいき', zh: '地區'}, {jp: '都市', kana: 'とし', zh: '都市'}, {jp: '田舎', kana: 'いなか', zh: '鄉下'},
+            {jp: '都会', kana: 'とし', zh: '都會'}, {jp: '郊外', kana: 'こうがい', zh: '郊外'}, {jp: '交通', kana: 'こうつう', zh: '交通'}, {jp: '道路', kana: 'どうろ', zh: '道路'},
+            {jp: '事故', kana: 'じこ', zh: '事故'}, {jp: '事件', kana: 'じけん', zh: '事件'}, {jp: '問題', kana: 'もんだい', zh: '問題'}, {jp: '質問', kana: 'しつもん', zh: '提問'},
+            {jp: '答え', kana: 'こたえ', zh: '回答'}, {jp: '正解', kana: 'せいかい', zh: '正確答案'}, {jp: '間違い', kana: 'まちがい', zh: '錯誤'}, {jp: '変化', kana: 'へんか', zh: '變化'},
+            {jp: '発達', kana: 'はったつ', zh: '發達'}, {jp: '発展', kana: 'はったん', zh: '發展'}, {jp: '進歩', kana: 'しんぽ', zh: '進步'}, {jp: '退歩', kana: 'たいほ', zh: '退步'},
+            {jp: '増加', kana: 'ぞうか', zh: '增加'}, {jp: '減少', kana: 'げんしょう', zh: '減少'}, {jp: '生産', kana: 'せいさん', zh: '生產'}, {jp: '消費', kana: 'しょうひ', zh: '消費'},
+            {jp: '貿易', kana: 'ぼうえき', zh: '貿易'}, {jp: '輸入', kana: 'ゆにゅう', zh: '進口'}, {jp: '輸出', kana: 'ゆしゅつ', zh: '出口'}, {jp: '産業', kana: 'さんぎょう', zh: '產業'},
+            {jp: '商業', kana: 'しょうぎょう', zh: '商業'}, {jp: '農業', kana: 'のうぎょう', zh: '農業'}, {jp: '工業', kana: 'こうぎょう', zh: '工業'}, {jp: '職業', kana: 'しょくぎょう', zh: '職業'},
+            {jp: '就職', kana: 'しょくぎょう', zh: '就職'}, {jp: '退職', kana: 'たいしょく', zh: '辭職'}, {jp: '労働', kana: 'ろうどう', zh: '勞動'}, {jp: '賃金', kana: 'ちんぎん', zh: '工資'},
+            {jp: '税金', kana: 'ぜいきん', zh: '稅金'}
+        ];
+    </script>
+
+    <!-- === 拆彈專家 遊戲模組 === -->
+    <template id="tpl-bomb">
+        <!DOCTYPE html>
+        <html lang="zh-TW">
+        <head>
+            <meta charset="UTF-8">
+            <title>平假名拆彈專家</title>
+            <style>
+                html, body { height: 100%; margin: 0; overflow: hidden; }
+                body { background-color: #2c2f33; color: #f8f9fa; font-family: "Microsoft JhengHei", sans-serif; text-align: center; padding: 1.5vh 2vw; box-sizing: border-box; display: flex; flex-direction: column; }
+                #setup-screen, #game-screen, #result-screen { display: none; }
+                #setup-screen.active, #result-screen.active { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; }
+                #game-screen.active { display: flex; flex-direction: column; flex-grow: 1; width: 100%; max-width: 900px; margin: 0 auto; }
+                .btn { background-color: #e0b0ff; color: #fff; border: 2px solid #fff; padding: 1.5vh 3vw; font-size: 2.5vh; cursor: pointer; border-radius: 8px; margin: 1vh; font-weight: bold; transition: 0.2s; }
+                .btn:hover { background-color: #b19cd9; transform: scale(1.05); }
+                #header-info { display: flex; justify-content: space-between; align-items: center; background-color: #1e2124; padding: 1.5vh 2vw; border-radius: 10px; margin-bottom: 1.5vh; border: 2px solid #e0b0ff; }
+                .header-section { flex: 1; display: flex; align-items: center; }
+                .header-left { justify-content: flex-start; }
+                .header-center { justify-content: center; }
+                .header-right { justify-content: flex-end; gap: 20px; white-space: nowrap; }
+                #timer { font-size: 4vh; font-family: monospace; color: #ffb7c5; font-weight: bold; }
+                #lives { font-size: 3.5vh; color: #ffb7c5; }
+                #instruction-area { display: flex; flex-direction: column; gap: 1vh; margin-bottom: 1.5vh; flex-shrink: 0; }
+                #instruction-board, #progress-board { padding: 1.5vh; border-radius: 8px; font-size: 2.5vh; font-weight: bold; border: 2px solid #e0b0ff; }
+                #instruction-board { background-color: #f8f0ff; color: #4a4a4a; }
+                #progress-board { background-color: #1e2124; border-color: #b19cd9; color: #e6e6fa; font-size: 2.2vh; }
+                #bomb-area { position: relative; width: 100%; flex-grow: 1; background-color: #3b3e45; border: 8px solid #23272a; border-radius: 15px; cursor: crosshair; box-shadow: inset 0 0 20px rgba(0,0,0,0.5); }
+                .wire { position: absolute; display: flex; align-items: center; justify-content: center; }
+                .wire.horizontal { width: 100%; height: 25px; left: 0; flex-direction: row; }
+                .wire.horizontal .head { left: 10px; position: absolute; }
+                .wire.horizontal .line { width: 100%; height: 100%; }
+                .wire.vertical { width: 25px; height: 100%; top: 0; flex-direction: column; }
+                .wire.vertical .head { top: 10px; position: absolute; }
+                .wire.vertical .line { width: 100%; height: 100%; }
+                .line { box-sizing: border-box; border-radius: 4px; box-shadow: inset 0 2px 5px rgba(255,255,255,0.2), inset 0 -2px 5px rgba(0,0,0,0.4); }
+                /* 加寬接頭，用以顯示平假名 */
+                .head { min-width: 70px; padding: 0 15px; height: 35px; background-color: #fff; border-radius: 17.5px; color: #2c2f33; font-size: 16px; font-weight: bold; display: flex; align-items: center; justify-content: center; border: 3px solid #777; z-index: 10; white-space: nowrap; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+                .cut .line { opacity: 0; }
+                .cut .head { opacity: 0.3; filter: grayscale(1); }
+                .highlight-zh { color: #b19cd9; font-weight: 900; background: #fff; padding: 2px 8px; border-radius: 5px; border: 2px solid #b19cd9; margin: 0 5px; }
+            </style>
+        </head>
+        <body>
+            <div id="setup-screen" class="active">
+                <h1 style="font-size: 5vh; margin-bottom: 2vh; color: #e0b0ff;">💣 拆彈專家 (協力合作) 💣</h1>
+                <p style="font-size: 3vh;">找出對應的「平假名」電線剪斷：</p>
+                <button class="btn" onclick="startGame(90)">⭐ 1星 (每顆 90 秒)</button>
+                <button class="btn" onclick="startGame(75)">⭐⭐ 2星 (每顆 75 秒)</button>
+                <button class="btn" onclick="startGame(60)">⭐⭐⭐ 3星 (每顆 60 秒)</button>
+            </div>
+            <div id="game-screen">
+                <div id="header-info">
+                    <div class="header-section header-left"></div>
+                    <div class="header-section header-center"><span id="timer">00.00</span></div>
+                    <div class="header-section header-right">
+                        <button class="btn" id="pause-btn" style="background-color: #ffb7c5; border-color:#ffb7c5; font-size: 2vh; padding: 1vh 2vw; margin: 0;" onclick="togglePause()">暫停時間</button>
+                        <div id="lives-container"><span style="font-size: 2.5vh;">命數：</span><span id="lives">❤️❤️❤️</span></div>
+                    </div>
+                </div>
+                <div id="instruction-area">
+                    <div id="instruction-board">拆彈專家指令將顯示於此</div>
+                    <div id="progress-board">💡 目前進度：準備中...</div>
+                </div>
+                <div id="bomb-area"></div>
+            </div>
+            <div id="result-screen">
+                <h1 id="result-title" style="font-size: 6vh;">遊戲結束</h1>
+                <p id="result-msg" style="font-size: 3.5vh;"></p>
+                <div style="display: flex; gap: 15px; margin-top: 15px;">
+                    <button class="btn" onclick="location.reload()">重新遊玩</button>
+                    <button class="btn" id="sync-btn" onclick="syncScores()" style="display: none;">上傳成績至大廳</button>
+                </div>
+            </div>
+
+        <script>
+            const vocabPool = window.parent.globalVocab;
+            const colors = [ { name: '紅色', code: '#ff6b6b' }, { name: '藍色', code: '#4ecdc4' }, { name: '黃色', code: '#ffe66d' }, { name: '綠色', code: '#2ecc71' }, { name: '紫色', code: '#b19cd9' } ];
+            let lives = 3, currentBomb = 1, totalBombs = 3, timeLeft = 0, timerInterval = null, isPaused = false, baseTime = 0, wires = [];
+            let currentBombTargetsTotal = 0, currentBombTargetsCut = 0, targetSequence = [], currentSequenceIndex = 0;
+            let activeTargetVocab = null, activeTargetColor = null;
+            let playerCount = 2; 
+
+            function startGame(seconds) {
+                if (window.parent && window.parent.getHubMode) { playerCount = window.parent.getHubMode() === 1 ? 2 : window.parent.getHubMode(); }
+                baseTime = seconds;
+                document.getElementById('setup-screen').classList.remove('active');
+                document.getElementById('game-screen').classList.add('active');
+                startBomb(currentBomb);
+            }
+
+            function startBomb(bombLevel) {
+                timeLeft = baseTime; isPaused = false;
+                document.getElementById('pause-btn').innerText = "暫停時間"; document.getElementById('pause-btn').style.backgroundColor = "#ffb7c5";
+                updateLivesDisplay(); generateBoard(bombLevel); startTimer();
+            }
+
+            function getRandomVocab() { return vocabPool[Math.floor(Math.random() * vocabPool.length)]; }
+
+            function generateBoard(bombLevel) {
+                const bombArea = document.getElementById('bomb-area'); bombArea.innerHTML = '';
+                wires = []; currentBombTargetsTotal = 0; currentBombTargetsCut = 0; targetSequence = []; currentSequenceIndex = 0;
+                let slots = Array.from({length: 15}, (_, i) => i).sort(() => Math.random() - 0.5);
+                let finalBoard = new Array(15);
+
+                if (bombLevel === 1) {
+                    activeTargetVocab = getRandomVocab();
+                    for(let i=0; i<5; i++) finalBoard[slots[i]] = { vocab: activeTargetVocab, color: colors[Math.floor(Math.random() * colors.length)] };
+                } else if (bombLevel === 2) {
+                    activeTargetVocab = getRandomVocab(); activeTargetColor = colors[Math.floor(Math.random() * colors.length)];
+                    for(let i=0; i<5; i++) finalBoard[slots[i]] = { vocab: activeTargetVocab, color: activeTargetColor };
+                } else if (bombLevel === 3) {
+                    for(let i=0; i<5; i++) {
+                        let rV = getRandomVocab(), rC = colors[Math.floor(Math.random() * colors.length)];
+                        targetSequence.push({ vocab: rV, color: rC });
+                        finalBoard[slots[i]] = { vocab: rV, color: rC };
+                    }
+                    currentBombTargetsTotal = 5;
+                }
+
+                for(let i=5; i<15; i++) {
+                    finalBoard[slots[i]] = { vocab: getRandomVocab(), color: colors[Math.floor(Math.random() * colors.length)] };
+                }
+
+                let vCount = 0, hCount = 0;
+                for(let i=0; i<15; i++) {
+                    let wireData = finalBoard[i], wireDiv = document.createElement('div');
+                    wireDiv.className = 'wire';
+                    if (i < 12) { wireDiv.classList.add('vertical'); wireDiv.style.left = `${10 + (vCount * 7.5)}%`; vCount++; } 
+                    else { wireDiv.classList.add('horizontal'); wireDiv.style.top = `${25 + (hCount * 25)}%`; hCount++; }
+                    
+                    let lineDiv = document.createElement('div'); lineDiv.className = 'line';
+                    lineDiv.style.backgroundColor = wireData.color.code;
+                    // 在電線標籤顯示「平假名」
+                    let headDiv = document.createElement('div'); headDiv.className = 'head'; headDiv.innerText = wireData.vocab.kana;
+                    
+                    wireDiv.appendChild(lineDiv); wireDiv.appendChild(headDiv);
+                    let wireObj = { element: wireDiv, vocab: wireData.vocab, color: wireData.color, isCut: false, isTarget: false };
+                    wires.push(wireObj);
+                    wireDiv.onclick = () => handleCut(wireObj, bombLevel);
+                    bombArea.appendChild(wireDiv);
+                }
+
+                if (bombLevel === 1) {
+                    wires.forEach(w => { if (w.vocab.jp === activeTargetVocab.jp) w.isTarget = true; });
+                    currentBombTargetsTotal = wires.filter(w => w.isTarget).length;
+                    document.getElementById('instruction-board').innerHTML = `第 1 顆炸彈：請剪斷所有中文意思是<span class="highlight-zh">${activeTargetVocab.zh}</span>的電線！`;
+                } else if (bombLevel === 2) {
+                    wires.forEach(w => { if (w.vocab.jp === activeTargetVocab.jp && w.color.code === activeTargetColor.code) w.isTarget = true; });
+                    currentBombTargetsTotal = wires.filter(w => w.isTarget).length;
+                    document.getElementById('instruction-board').innerHTML = `第 2 顆炸彈：請剪斷「<span style="color:${activeTargetColor.code}; font-weight:900; background:#fff; padding:0 4px; border-radius:4px;">${activeTargetColor.name}</span>」且意思是<span class="highlight-zh">${activeTargetVocab.zh}</span>的電線！`;
+                }
+                updateProgressDisplay(bombLevel);
+            }
+
+            function updateProgressDisplay(bombLevel) {
+                let count = (bombLevel === 3) ? currentSequenceIndex : currentBombTargetsCut;
+                document.getElementById('progress-board').innerText = `💡 目前進度：已剪斷 ${count} 條 / 總共需剪斷 ${currentBombTargetsTotal} 條`;
+                if (bombLevel === 3) {
+                    let seqText = targetSequence.map((rule, index) => {
+                        let text = `<span style="color:${rule.color.code}; font-weight:900; background:#fff; padding:0 4px; border-radius:4px;">${rule.color.name[0]}</span><span class="highlight-zh" style="font-size:0.8em; padding:1px 4px;">${rule.vocab.zh}</span>`;
+                        if (index < currentSequenceIndex) return `<span style="opacity:0.3; text-decoration:line-through;">${text}</span>`;
+                        else if (index === currentSequenceIndex) return `<span style="border-bottom: 4px solid #ffb7c5; padding-bottom: 2px;">${text}</span>`;
+                        return text;
+                    });
+                    document.getElementById('instruction-board').innerHTML = `第 3 顆炸彈：請**依序**剪斷以下電線：<br>${seqText.join(' ➔ ')}`;
+                }
+            }
+
+            function handleCut(wireObj, bombLevel) {
+                if (wireObj.isCut || isPaused || timeLeft <= 0) return;
+                let isCorrect = false;
+                if (bombLevel === 1 || bombLevel === 2) {
+                    if (wireObj.isTarget) { isCorrect = true; currentBombTargetsCut++; }
+                } else if (bombLevel === 3) {
+                    let currentRule = targetSequence[currentSequenceIndex];
+                    if (wireObj.vocab.jp === currentRule.vocab.jp && wireObj.color.code === currentRule.color.code) { isCorrect = true; currentSequenceIndex++; }
+                }
+                wireObj.isCut = true; wireObj.element.classList.add('cut');
+                if (isCorrect) { updateProgressDisplay(bombLevel); checkWinCondition(bombLevel); }
+                else { lives--; updateLivesDisplay(); flashScreen(); if (lives <= 0) gameOver(false); }
+            }
+
+            function checkWinCondition(bombLevel) {
+                let isWin = (bombLevel < 3) ? (currentBombTargetsCut === currentBombTargetsTotal) : (currentSequenceIndex === currentBombTargetsTotal);
+                if (isWin) {
+                    clearInterval(timerInterval);
+                    if (currentBomb < totalBombs) { setTimeout(() => { alert(`炸彈 ${currentBomb} 拆解成功！`); currentBomb++; startBomb(currentBomb); }, 200); } 
+                    else { setTimeout(() => gameOver(true), 200); }
+                }
+            }
+
+            function startTimer() {
+                clearInterval(timerInterval); let lastTime = Date.now();
+                timerInterval = setInterval(() => {
+                    if (!isPaused) {
+                        let now = Date.now(); timeLeft -= (now - lastTime) / 1000;
+                        if (timeLeft <= 0) { timeLeft = 0; gameOver(false); }
+                        document.getElementById('timer').innerText = timeLeft.toFixed(2);
+                    }
+                    lastTime = Date.now();
+                }, 10);
+            }
+
+            function togglePause() {
+                isPaused = !isPaused;
+                let btn = document.getElementById('pause-btn');
+                btn.innerText = isPaused ? "▶ 繼續時間" : "暫停時間";
+                btn.style.backgroundColor = isPaused ? "#b19cd9" : "#ffb7c5";
+            }
+
+            function updateLivesDisplay() { document.getElementById('lives').innerText = "❤️".repeat(lives) + "🖤".repeat(3 - lives); }
+            function flashScreen() { document.body.style.backgroundColor = "#ffb7c5"; setTimeout(() => { document.body.style.backgroundColor = "#2c2f33"; }, 200); }
+
+            function gameOver(isWin) {
+                clearInterval(timerInterval);
+                document.getElementById('game-screen').classList.remove('active'); document.getElementById('result-screen').classList.add('active');
+                let title = document.getElementById('result-title'), msg = document.getElementById('result-msg');
+                if (isWin) {
+                    title.innerText = "🎉 任務成功！世界和平 🎉"; title.style.color = "#b19cd9";
+                    msg.innerText = `恭喜拆解所有炸彈！剩餘愛心：${lives}`;
+                    document.getElementById('sync-btn').style.display = 'inline-block';
+                } else {
+                    title.innerText = "💥 炸彈爆炸了 💥"; title.style.color = "#ffb7c5";
+                    msg.innerText = lives <= 0 ? "愛心扣光了，任務失敗..." : "時間到了，炸彈引爆...";
+                }
+            }
+
+            function syncScores() {
+                if(window.parent && window.parent.updateScoreFromGame) {
+                    let score = 7; let mistakes = 3 - lives; if (mistakes === 0) score += 2;
+                    for (let i = 0; i < playerCount; i++) window.parent.updateScoreFromGame(i, score);
+                    alert('成績已結算至大廳計分板！'); document.getElementById('sync-btn').disabled = true;
+                }
+            }
+        </script>
+        </body>
+        </html>
+    </template>
+
+    <!-- === 糖果罐罐 遊戲模組 === -->
+    <template id="tpl-bdama">
+        <!DOCTYPE html>
+        <html lang="zh-TW">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>單字糖果罐</title>
+            <style>
+                body { font-family: '微軟正黑體', sans-serif; background-color: #fdf6fb; margin: 0; padding: 2vmin; height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; color: #4a4a4a;}
+                #game-container { width: 100%; max-width: 1000px; height: 100%; background: white; border-radius: 20px; box-shadow: 0 10px 20px rgba(177, 156, 217, 0.2); padding: 2vmin; box-sizing: border-box; display: flex; flex-direction: column; position: relative; border: 3px solid #f8f0ff; }
+                #header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px dashed #e0b0ff; padding-bottom: 10px; margin-bottom: 15px; margin-top: 50px; flex-shrink: 0; }
+                h1 { color: #b19cd9; margin: 0; font-size: clamp(20px, 4vmin, 32px); text-align: left; }
+                #stats-container { display: flex; align-items: center; gap: 15px; }
+                #current-player-display { font-size: clamp(16px, 3vmin, 20px); font-weight: bold; color: #9370db; }
+                #money-display { font-size: clamp(16px, 3vmin, 24px); font-weight: bold; color: #ffb7c5; background: #fff; padding: 8px 15px; border-radius: 30px; border: 2px solid #ffb7c5; box-shadow: 0 2px 4px rgba(255,183,197,0.3); }
+                .screen { flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+                .btn { background-color: #b19cd9; color: white; border: none; padding: 15px 40px; font-size: clamp(18px, 3vmin, 24px); border-radius: 50px; cursor: pointer; box-shadow: 0 5px 15px rgba(177,156,217,0.4); transition: transform 0.2s; font-weight: bold; margin-top: 20px; }
+                .btn:hover { background-color: #9370db; transform: scale(1.1); }
+                #play-area { flex-grow: 1; display: flex; flex-direction: column; gap: 15px; min-height: 0; }
+                #customer-area { background: #fdf6fb; padding: 10px 15px; border-radius: 15px; font-size: clamp(18px, 3vmin, 24px); font-weight: bold; color: #4a4a4a; flex-shrink: 0; min-height: 50px; display: flex; align-items: center; justify-content: center; border: 2px solid #e0b0ff; }
+                
+                #main-content { flex-grow: 1; display: flex; gap: 15px; min-height: 0; }
+                #marble-pool { flex: 3; display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(5, 1fr); gap: 1vmin; padding: 1.5vmin; min-height: 0; place-items: center; background: transparent; border: none; }
+                
+                /* 純 CSS 繪製的糖果/彈珠 */
+                .marble { width: 100%; height: 100%; max-width: 65px; max-height: 65px; border-radius: 50%; position: relative; cursor: pointer; display: flex; justify-content: center; align-items: center; box-shadow: inset -5px -5px 10px rgba(0,0,0,0.2), 2px 4px 6px rgba(0,0,0,0.2); transition: transform 0.1s; border: 2px solid rgba(255,255,255,0.5); }
+                .marble:active { transform: scale(0.9); }
+                .marble .char { font-size: clamp(14px, 2.8vmin, 18px); font-weight: bold; color: white; text-shadow: 1px 1px 2px rgba(0,0,0,0.6); pointer-events: none; text-align: center; width: 90%; word-break: break-word; line-height: 1.1; z-index: 2; }
+                .marble::after { content: ''; position: absolute; top: 10%; left: 20%; width: 30%; height: 20%; background: rgba(255,255,255,0.8); border-radius: 50%; transform: rotate(-45deg); pointer-events: none; }
+
+                #bottle-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 15px 15px 80px 15px; min-height: 0; position: relative; }
+                
+                /* 純 CSS 繪製的糖果罐 */
+                .css-jar { position: relative; width: 140px; height: 180px; background: rgba(230, 230, 250, 0.4); border: 4px solid #b19cd9; border-top: none; border-radius: 0 0 40px 40px; margin-bottom: 10px; flex-shrink: 0; box-shadow: inset 0 -20px 40px rgba(177,156,217,0.2); display: flex; align-items: flex-end; justify-content: center; overflow: hidden; padding-bottom: 10px; }
+                .css-jar::before { content: ''; position: absolute; top: -15px; left: -10px; right: -10px; height: 15px; background: #e0b0ff; border-radius: 10px; border: 2px solid #b19cd9; }
+                .css-jar-emoji { font-size: 80px; opacity: 0.5; position: absolute; bottom: 20px; z-index: 1; }
+
+                #progress { margin-top: 15px; font-size: clamp(16px, 2.5vmin, 20px); font-weight: bold; color: #9370db; background: #fdf6fb; padding: 8px 15px; border-radius: 10px; flex-shrink: 0; border: 1px solid #e0b0ff; }
+                
+                .floating-text { position: fixed; font-size: 24px; font-weight: bold; pointer-events: none; z-index: 1000; animation: floatUp 1s ease-out forwards; }
+                .text-success { color: #b19cd9; text-shadow: 1px 1px 2px #fff; }
+                .text-fail { color: #ffb7c5; text-shadow: 1px 1px 2px #fff; }
+                @keyframes floatUp { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-50px) scale(1.2); opacity: 0; } }
+                .pop-in { animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+                @keyframes popIn { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+                table { width: 100%; max-width: 600px; border-collapse: collapse; margin: 15px auto; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 10px rgba(177,156,217,0.1); }
+                th, td { padding: 12px; border-bottom: 1px solid #f8f0ff; text-align: center; font-size: clamp(14px, 2.5vmin, 18px); }
+                th { background: #e0b0ff; color: #fff; font-weight: bold; }
+                tr:last-child td { border-bottom: none; }
+                tr:nth-child(even) { background-color: #fdf6fb; }
+            </style>
+        </head>
+        <body>
+        <div id="game-container">
+            <div id="header">
+                <h1>🍬 單字糖果罐</h1>
+                <div id="stats-container">
+                    <span id="current-player-display"></span>
+                    <span id="money-display">獲利：0 元</span>
+                </div>
+            </div>
+            <div id="start-screen" class="screen">
+                <h2>歡迎光臨！</h2>
+                <p>請依據客人指定的「中文意思」找出對應的日文糖果，選對賺 5 元，選錯賠 5 元！</p>
+                <button class="btn" onclick="initGame()">開始接單</button>
+            </div>
+            <div id="play-area" style="display: none;">
+                <div id="customer-area"><div id="customer-dialogue">等待客人上門...</div></div>
+                <div id="main-content">
+                    <div id="marble-pool"></div>
+                    <div id="bottle-area">
+                        <div class="css-jar" id="bottle-img"><div class="css-jar-emoji">🍬</div></div>
+                        <div id="progress">進度：0 / 0 瓶</div>
+                    </div>
+                </div>
+            </div>
+            <div id="result-screen" class="screen" style="display: none;">
+                <h2 style="font-size: clamp(28px, 5vmin, 36px); color: #b19cd9; margin-bottom: 10px;">本日營業結算表</h2>
+                <div id="final-rank" style="width: 100%;"></div>
+                <div style="display: flex; gap: 15px; margin-top: 20px;">
+                    <button class="btn" style="background-color: #ffb7c5; margin-top: 0;" onclick="location.reload()">再玩一次</button>
+                    <button class="btn" id="sync-btn" style="background-color: #b19cd9; margin-top: 0;" onclick="syncScores()">上傳成績至大廳</button>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            const vocabPool = window.parent.globalVocab;
+            const COLORS = [ { id: '1', name: '櫻花粉', hex: '#ffb7c5' }, { id: '2', name: '薰衣草紫', hex: '#e6e6fa' }, { id: '3', name: '薄荷綠', hex: '#98ff98' }, { id: '4', name: '天空藍', hex: '#87ceeb' }, { id: '5', name: '奶油黃', hex: '#fffdd0' } ];
+            let currentMoney = 0, currentCustomer = 0, bottlesFilled = 0, bottlesTargeted = 0, orders = [], playersData = [], currentPlayer = 0;
+
+            function shuffleArray(array) { for (let i = array.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [array[i], array[j]] = [array[j], array[i]]; } return array; }
+
+            function initGame() {
+                let numPlayers = 1;
+                if (window.parent && window.parent.getHubMode) { numPlayers = window.parent.getHubMode(); if (numPlayers === 1) numPlayers = 2; }
+                playersData = []; let pNames = window.parent && window.parent.getPlayerNames ? window.parent.getPlayerNames() : [];
+                for(let i = 0; i < numPlayers; i++) { playersData.push({ id: i, name: pNames[i] || `玩家 ${i+1}`, money: 0, mistakes: 0 }); }
+                currentPlayer = 0; document.getElementById('start-screen').style.display = 'none'; startPlayerTurn();
+            }
+
+            function startPlayerTurn() {
+                currentMoney = 0; currentCustomer = 0; bottlesFilled = 0; bottlesTargeted = 0;
+                document.getElementById('current-player-display').innerText = `店長：${playersData[currentPlayer].name}`;
+                updateMoney(); generateGameData(); document.getElementById('play-area').style.display = 'flex'; loadCustomer();
+            }
+
+            function getRandomVocab() { return vocabPool[Math.floor(Math.random() * vocabPool.length)]; }
+
+            function generateGameData() {
+                orders = []; let pool = []; let amounts = [1, 2, 3, 4, 5]; let shuffledColors = shuffleArray([...COLORS]);
+                let remainingColors = []; let remainingVocabs = [];
+
+                for (let i = 0; i < 5; i++) {
+                    let amt = amounts[i]; let colorInfo = shuffledColors[i]; let vocab = getRandomVocab();
+                    orders.push({ amount: amt, vocab: vocab, colorInfo: colorInfo });
+                    for(let j = 0; j < amt; j++) pool.push({ vocab: vocab, colorInfo: colorInfo });
+                    let needed = 6 - amt;
+                    for(let j = 0; j < needed; j++) { remainingColors.push(colorInfo); remainingVocabs.push(getRandomVocab()); }
+                }
+                
+                remainingVocabs = shuffleArray(remainingVocabs);
+                for(let i = 0; i < 15; i++) pool.push({ vocab: remainingVocabs[i], colorInfo: remainingColors[i] });
+                pool = shuffleArray(pool);
+
+                const poolDiv = document.getElementById('marble-pool'); poolDiv.innerHTML = '';
+                pool.forEach(item => createMarbleElement(item, poolDiv));
+            }
+
+            function createMarbleElement(item, container) {
+                const el = document.createElement('div'); el.className = 'marble';
+                el.dataset.jp = item.vocab.jp; el.dataset.colorId = item.colorInfo.id; el.dataset.animating = 'false';
+                // CSS Gradient 建立立體感
+                el.style.background = `radial-gradient(circle at 30% 30%, #ffffff, ${item.colorInfo.hex})`;
+
+                el.onclick = (e) => handleMarbleClick(el, e, item);
+                const span = document.createElement('span'); span.className = 'char'; 
+                // 單字若為純漢字加上長度限制可視狀況，這裡直接用 jp 讓難度維持
+                span.innerText = item.vocab.jp; 
+                el.appendChild(span); container.appendChild(el);
+            }
+
+            function loadCustomer() {
+                if (currentCustomer >= 5) { endGame(); return; }
+                bottlesFilled = 0; bottlesTargeted = 0; let order = orders[currentCustomer];
+                
+                const poolDiv = document.getElementById('marble-pool'); const marbles = Array.from(poolDiv.children);
+                shuffleArray(marbles); poolDiv.innerHTML = ''; marbles.forEach(m => poolDiv.appendChild(m));
+                poolDiv.style.opacity = '1'; poolDiv.style.pointerEvents = 'auto';
+
+                const colorHexMap = { '櫻花粉': '#ffb7c5', '薰衣草紫': '#b19cd9', '薄荷綠': '#98ff98', '天空藍': '#87ceeb', '奶油黃': '#f3e5ab' };
+                const cColor = colorHexMap[order.colorInfo.name] || '#ffb7c5';
+                
+                document.getElementById('customer-dialogue').innerHTML = 
+                    `<span style="color: #b19cd9; font-size: 1.2em; margin-right: 5px;">👱‍♀️</span>「我要 <span style="color: #ffb7c5; font-size: 1.2em; font-weight: 900; background: #fff; padding: 2px 6px; border-radius: 8px; border: 2px solid #ffb7c5; margin: 0 4px;">${order.amount} 顆</span>，請給我中文意思是『 <span style="color:#9370db; font-weight:bold;">${order.vocab.zh}</span> 』的 <span style="color: #4a4a4a; font-size: 1.2em; font-weight: 900; background: ${cColor}; padding: 2px 6px; border-radius: 8px; border: 2px solid #fff; margin: 0 4px;">${order.colorInfo.name}</span> 糖果！」`;
+                updateProgress();
+            }
+
+            function replenishMarbles() {
+                const usedMarbles = document.querySelectorAll('.marble.used');
+                usedMarbles.forEach(el => { el.classList.remove('used'); el.classList.remove('pop-in'); void el.offsetWidth; el.classList.add('pop-in'); el.style.visibility = 'visible'; el.dataset.animating = 'false'; });
+            }
+
+            function handleMarbleClick(element, event, item) {
+                let order = orders[currentCustomer];
+                if (element.dataset.animating === 'true' || bottlesTargeted >= order.amount) return;
+                
+                let clickedJp = element.dataset.jp; let clickedColorId = element.dataset.colorId;
+
+                if (clickedJp === order.vocab.jp && clickedColorId === order.colorInfo.id) {
+                    element.dataset.animating = 'true'; bottlesTargeted++; currentMoney += 5; updateMoney();
+                    showFloatingText("叮咚 +5", event.clientX, event.clientY, true);
+                    element.style.visibility = 'hidden'; element.classList.add('used');
+                    
+                    if (bottlesTargeted >= order.amount) {
+                        document.getElementById('customer-dialogue').innerHTML = `<span style="color: #b19cd9; font-weight: bold; font-size: 1.1em;">✅ 包裝完成！正在為您準備下一位客人...</span>`;
+                        document.getElementById('marble-pool').style.opacity = '0.6'; document.getElementById('marble-pool').style.pointerEvents = 'none';
+                    }
+                    animateMarbleToBottle(element, () => {
+                        bottlesFilled++; updateProgress();
+                        if (bottlesFilled >= order.amount) { currentCustomer++; setTimeout(() => { replenishMarbles(); loadCustomer(); }, 1000); }
+                    });
+                } else {
+                    currentMoney -= 5; playersData[currentPlayer].mistakes++; updateMoney();
+                    showFloatingText("哎呀 -5", event.clientX, event.clientY, false);
+                    element.style.transform = "translateX(-5px)"; setTimeout(() => element.style.transform = "translateX(5px)", 50); setTimeout(() => element.style.transform = "translateX(0)", 100);
+                    setTimeout(() => { element.dataset.animating = 'false'; }, 100);
+                }
+            }
+
+            function animateMarbleToBottle(sourceElement, callback) {
+                const bottle = document.getElementById('bottle-img'); const sourceRect = sourceElement.getBoundingClientRect(); const bottleRect = bottle.getBoundingClientRect();
+                const clone = sourceElement.cloneNode(true); clone.style.position = 'fixed'; clone.style.left = sourceRect.left + 'px'; clone.style.top = sourceRect.top + 'px'; clone.style.margin = '0'; clone.style.zIndex = '1000'; clone.style.transition = 'all 0.5s ease-in-out'; clone.style.visibility = 'visible'; clone.classList.remove('pop-in'); document.body.appendChild(clone);
+                const targetX = bottleRect.left + bottleRect.width / 2 - sourceRect.width / 2; const targetY = bottleRect.top + bottleRect.height * 0.3; 
+                clone.getBoundingClientRect(); clone.style.left = targetX + 'px'; clone.style.top = targetY + 'px'; clone.style.transform = 'scale(0.3)'; clone.style.opacity = '0';
+                setTimeout(() => { clone.remove(); if(callback) callback(); }, 500);
+            }
+
+            function showFloatingText(text, x, y, isSuccess) { const div = document.createElement('div'); div.innerText = text; div.className = 'floating-text ' + (isSuccess ? 'text-success' : 'text-fail'); div.style.left = (x - 20) + 'px'; div.style.top = (y - 20) + 'px'; document.body.appendChild(div); setTimeout(() => div.remove(), 1000); }
+            function updateMoney() { document.getElementById('money-display').innerText = `獲利：${currentMoney} 元`; }
+            function updateProgress() { if(currentCustomer < 5) { let order = orders[currentCustomer]; document.getElementById('progress').innerText = `進度：${bottlesFilled} / ${order.amount} 顆`; } }
+
+            function endGame() {
+                playersData[currentPlayer].money = currentMoney; document.getElementById('play-area').style.display = 'none';
+                if (currentPlayer < playersData.length - 1) { alert(`${playersData[currentPlayer].name} 的營業結束！\n本日獲利：${currentMoney} 元。\n\n馬上為您切換下一位店長接手！`); currentPlayer++; startPlayerTurn(); } 
+                else { showFinalResults(); }
+            }
+
+            function showFinalResults() {
+                document.getElementById('result-screen').style.display = 'flex'; let sorted = [...playersData].sort((a, b) => b.money - a.money);
+                let html = `<table><tr><th>名次</th><th>店長</th><th>最終獲利</th></tr>`; let rank = 1;
+                sorted.forEach((p, idx) => {
+                    if (idx > 0 && p.money < sorted[idx - 1].money) rank = idx + 1;
+                    let medal = rank === 1 ? '🥇 ' : rank === 2 ? '🥈 ' : rank === 3 ? '🥉 ' : '';
+                    html += `<tr><td>${medal}${rank}</td><td style="font-weight: bold;">${p.name}</td><td style="color: #ffb7c5; font-weight: bold;">${p.money} 元</td></tr>`;
+                });
+                html += `</table>`; document.getElementById('final-rank').innerHTML = html;
+            }
+
+            function syncScores() {
+                if(window.parent && window.parent.updateScoreFromGame) {
+                    let sorted = [...playersData].sort((a, b) => b.money - a.money); const points = [7, 5, 3, 1]; let currentRank = 1;
+                    sorted.forEach((p, index) => {
+                        if (index > 0 && p.money < sorted[index - 1].money) currentRank = index + 1;
+                        let score = points[currentRank - 1] || 0;
+                        if (p.mistakes === 0 && p.money === 75) score += 2;
+                        window.parent.updateScoreFromGame(p.id, score);
+                    });
+                    alert('成績已結算至大廳計分板！'); document.getElementById('sync-btn').disabled = true;
+                }
+            }
+        </script>
+        </body>
+        </html>
+    </template>
+
+    <!-- === 魔法扭蛋 遊戲模組 === -->
+    <template id="tpl-gacya">
+        <!DOCTYPE html>
+        <html lang="zh-TW">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>魔法單字扭蛋機</title>
+            <style>
+                html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; font-family: 'Microsoft JhengHei', sans-serif; background: #fdf6fb; touch-action: manipulation; color: #4a4a4a; }
+                .game-wrapper { display: flex; flex-direction: column; height: 100%; max-width: 900px; margin: 0 auto; padding: 10px; box-sizing: border-box; }
+                .status-bar { display: flex; justify-content: center; gap: 30px; align-items: center; background: #fff; padding: 10px 20px; border-radius: 20px; font-size: 2.5vh; font-weight: bold; color: #b19cd9; box-shadow: 0 4px 6px rgba(177,156,217,0.1); margin-bottom: 20px; border: 2px solid #f8f0ff; }
+                .coin-icon { width: 24px; height: 24px; background: radial-gradient(circle at 30% 30%, #fffdd0, #ffd700); border-radius: 50%; border: 2px solid #e0b0ff; box-shadow: 1px 1px 2px rgba(0,0,0,0.1); display: inline-block; vertical-align: middle; position: relative; margin-right: 5px; }
+                .coin-icon::after { content: '$'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #b19cd9; font-size: 14px; font-weight: bold; }
+                .machine-section { flex: 1; position: relative; display: flex; justify-content: center; align-items: center; }
+                
+                /* 純 CSS 繪製扭蛋機 */
+                .css-gacha-machine { position: relative; width: 300px; height: 400px; display: flex; flex-direction: column; align-items: center; filter: drop-shadow(0 10px 15px rgba(177,156,217,0.3)); }
+                .gacha-dome { width: 220px; height: 220px; background: rgba(255,255,255,0.6); border-radius: 50%; border: 4px solid #e0b0ff; position: relative; z-index: 2; overflow: hidden; display: flex; justify-content: center; align-items: center; box-shadow: inset -10px -10px 20px rgba(177,156,217,0.2); }
+                .gacha-base { width: 240px; height: 180px; background: #ffb7c5; border-radius: 20px; position: relative; top: -20px; z-index: 1; display: flex; flex-direction: column; align-items: center; border: 4px solid #e0b0ff; box-shadow: inset 0 -10px 20px rgba(0,0,0,0.1); }
+                .gacha-knob { width: 60px; height: 60px; background: #b19cd9; border-radius: 50%; margin-top: 30px; display: flex; justify-content: center; align-items: center; color: white; font-size: 24px; cursor: pointer; border: 3px solid #fff; box-shadow: 0 4px 6px rgba(0,0,0,0.2); transition: transform 0.8s ease-in-out; }
+                .gacha-knob.spin { transform: rotate(360deg); }
+                .gacha-dispenser { width: 80px; height: 60px; background: #4a4a4a; border-radius: 10px 10px 40px 40px; margin-top: 15px; box-shadow: inset 0 5px 10px rgba(0,0,0,0.5); }
+                .dome-balls { font-size: 60px; text-shadow: 0 0 10px rgba(255,255,255,0.8); }
+
+                .coin-png { position: absolute; right: 10%; bottom: 15%; width: 40px; height: 40px; background: radial-gradient(circle at 30% 30%, #fffdd0, #ffd700); border-radius: 50%; border: 3px solid #e0b0ff; cursor: pointer; transition: all 0.8s ease-in-out; z-index: 3; display: flex; justify-content: center; align-items: center; color: #b19cd9; font-weight: bold; font-size: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+                @keyframes coinHintPulse { 0%, 100% { transform: scale(1); box-shadow: 0 4px 10px rgba(0,0,0,0.2); } 50% { transform: scale(1.15); box-shadow: 0 0 20px rgba(224,176,255,0.8); } }
+                .coin-png.hint { animation: coinHintPulse 1.5s infinite; }
+                .coin-png.insert { right: 50%; bottom: 40%; opacity: 0; transform: scale(0.5); animation: none !important; }
+                
+                .overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(253, 246, 251, 0.95); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 100; text-align: center; }
+                .overlay.hidden { display: none !important; }
+                .dark-overlay { background: rgba(230, 230, 250, 0.95); color: #4a4a4a; }
+                .btn { font-size: 3vh; padding: 1.5vh 3vh; margin: 10px; border: none; border-radius: 30px; color: white; cursor: pointer; font-weight: bold; box-shadow: 0 4px 0 rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+                .btn:active { transform: translateY(4px); box-shadow: 0 0 0 rgba(0,0,0,0.1); }
+                .btn-start { background-color: #ffb7c5; } .btn-wizard { background-color: #b19cd9; } .btn-witch { background-color: #e0b0ff; } .btn-fairy { background-color: #ffb7c5; } .btn-sync { background-color: #9370db; }
+                .result-dialogue { display: flex; flex-direction: column; gap: 15px; width: 95%; max-width: 600px; margin-bottom: 3vh; }
+                .bubble { background: #fff; border-radius: 15px; padding: 15px 20px; box-shadow: 0 4px 8px rgba(177,156,217,0.2); font-size: 2.8vh; font-weight: bold; text-align: left; border: 3px solid transparent; display: flex; align-items: center; }
+                .wizard-bubble { border-color: #b19cd9; color: #9370db; } .witch-bubble { border-color: #e0b0ff; color: #b19cd9; } .fairy-bubble { border-color: #ffb7c5; color: #ff6b81; }
+                .emoji-large { font-size: 6.5vh; margin-right: 15px; display: inline-block; transition: all 0.3s; }
+                .target-highlight { color: #fff; font-size: 3vh; margin-left: 5px; font-weight: 900; background: #b19cd9; padding: 2px 8px; border-radius: 5px; border: 2px solid #9370db; }
+                @keyframes healGlow { 0% { filter: drop-shadow(0 0 0px rgba(177, 156, 217, 0)); transform: scale(1); } 50% { filter: drop-shadow(0 0 20px rgba(177, 156, 217, 1)); transform: scale(1.3); } 100% { filter: drop-shadow(0 0 0px rgba(177, 156, 217, 0)); transform: scale(1); } }
+                .glow-effect { animation: healGlow 1.2s ease-in-out; position: relative; z-index: 10; }
+                @keyframes errorShake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
+                .shake-effect { animation: errorShake 0.5s; }
+                .result-display-area { display: flex; justify-content: center; align-items: center; height: 25vh; margin-bottom: 3vh; }
+                .css-energy-ball { width: 18vh; height: 18vh; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 4vh; font-weight: bold; color: white; text-shadow: 1px 1px 2px rgba(0,0,0,0.3); border: 4px solid #fff; transition: background 0.2s, box-shadow 0.2s; text-align: center; padding: 10px; box-sizing: border-box; word-break: break-word; line-height: 1.2; }
+                .ball-red { background: radial-gradient(circle at 30% 30%, #ffb7c5, #ff6b81); box-shadow: 0 0 20px #ffb7c5, inset -10px -10px 20px rgba(0,0,0,0.1); } 
+                .ball-yellow { background: radial-gradient(circle at 30% 30%, #fffdd0, #f3e5ab); box-shadow: 0 0 20px #fffdd0, inset -10px -10px 20px rgba(0,0,0,0.1); color:#4a4a4a;} 
+                .ball-green { background: radial-gradient(circle at 30% 30%, #e6e6fa, #b19cd9); box-shadow: 0 0 20px #e6e6fa, inset -10px -10px 20px rgba(0,0,0,0.1); } 
+                .ball-blue { background: radial-gradient(circle at 30% 30%, #87ceeb, #4ecdc4); box-shadow: 0 0 20px #87ceeb, inset -10px -10px 20px rgba(0,0,0,0.1); } 
+                .action-row { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+                table { width: 100%; max-width: 600px; border-collapse: collapse; margin: 15px auto; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 10px rgba(177,156,217,0.1); }
+                th, td { padding: 12px; border-bottom: 1px solid #f8f0ff; text-align: center; font-size: clamp(14px, 2.5vmin, 18px); }
+                th { background: #b19cd9; color: #fff; font-weight: bold; }
+            </style>
+        </head>
+        <body>
+            <div id="start-screen" class="overlay">
+                <h1 style="font-size: 5vh; color: #b19cd9;">✨ 魔法單字扭蛋機 ✨</h1>
+                <p style="font-size: 3vh; color: #7f8c8d;">根據精靈們指定的中文意思分配單字球！</p>
+                <div style="display: flex; flex-direction: column; align-items: center; margin-top: 3vh;">
+                    <button class="btn btn-start" onclick="startGame(5)"><span class="coin-icon"></span> 每人 5 回合</button>
+                    <button class="btn btn-start" onclick="startGame(10)"><span class="coin-icon"></span> 每人 10 回合</button>
+                </div>
+            </div>
+
+            <div class="game-wrapper">
+                <div class="status-bar">
+                    <span id="player-name-display">玩家 1</span>
+                    <span>⭐ 得分：<span id="score">0</span></span>
+                    <span style="display: flex; align-items: center;"><span class="coin-icon"></span> 剩餘：<span id="coins-left">0</span></span>
+                </div>
+                <div class="machine-section">
+                    <div class="css-gacha-machine">
+                        <div class="gacha-dome"><div class="dome-balls">🔮🍬✨</div></div>
+                        <div class="gacha-base">
+                            <div class="gacha-knob" id="handle" onclick="playGacha()">⚙️</div>
+                            <div class="gacha-dispenser"></div>
+                        </div>
+                    </div>
+                    <div id="coin" class="coin-png hint" onclick="insertCoin()">$</div>
+                </div>
+            </div>
+
+            <div id="result-overlay" class="overlay dark-overlay hidden">
+                <div class="result-dialogue">
+                    <div class="bubble wizard-bubble"><span class="emoji-large" id="emoji-wizard">🧙‍♂️</span> ：我需要中文意思是<span class="target-highlight" id="wizard-target"></span>的球</div>
+                    <div class="bubble witch-bubble"><span class="emoji-large" id="emoji-witch">🧙‍♀️</span> ：麻煩給我中文意思是<span class="target-highlight" id="witch-target"></span>的球</div>
+                    <div class="bubble fairy-bubble"><span class="emoji-large" id="emoji-fairy">🧚</span> ：都不是的話，就交給我吧！</div>
+                </div>
+                <div class="result-display-area"><div class="css-energy-ball" id="capsule-text"></div></div>
+                <div class="action-row">
+                    <button class="btn btn-wizard" onclick="checkAnswer('wizard')">🧙‍♂️ 給男巫</button>
+                    <button class="btn btn-witch" onclick="checkAnswer('witch')">🧙‍♀️ 給女巫</button>
+                    <button class="btn btn-fairy" onclick="checkAnswer('fairy')">🧚 給精靈</button>
+                </div>
+            </div>
+
+            <div id="end-screen" class="overlay hidden">
+                <h1 style="font-size: 6vh; color: #b19cd9;">🎉 遊戲結束 🎉</h1>
+                <div id="final-score-container" style="width: 100%;"></div>
+                <div style="display: flex; gap: 15px; margin-top: 3vh;">
+                    <button class="btn btn-wizard" onclick="location.reload()">再玩一次</button>
+                    <button class="btn btn-sync" id="sync-btn" onclick="syncScores()">上傳成績</button>
+                </div>
+            </div>
+
+            <script>
+                const vocabPool = window.parent.globalVocab;
+                const ballColors = ['ball-red', 'ball-yellow', 'ball-green', 'ball-blue'];
+                let currentCoins = 0, coinsPerPlayer = 5, score = 0, isAnimating = false, coinInserted = false;
+                let wizardTargetVocab = null, witchTargetVocab = null, currentCapsuleVocab = null;
+                let players = [], currentPlayerIndex = 0, dropPool = [];
+
+                function startGame(coins) {
+                    coinsPerPlayer = coins; let numPlayers = 1;
+                    if (window.parent && window.parent.getHubMode) { numPlayers = window.parent.getHubMode() === 1 ? 2 : window.parent.getHubMode(); }
+                    let pNames = window.parent && window.parent.getPlayerNames ? window.parent.getPlayerNames() : [];
+                    for (let i = 0; i < numPlayers; i++) players.push({ name: pNames[i] || `玩家 ${i + 1}`, score: 0, originalIndex: i });
+                    currentPlayerIndex = 0; document.getElementById('start-screen').classList.add('hidden'); startPlayerTurn();
+                }
+
+                function getRandomVocab() { return vocabPool[Math.floor(Math.random() * vocabPool.length)]; }
+
+                function startPlayerTurn() {
+                    currentCoins = coinsPerPlayer; score = 0; coinInserted = false;
+                    document.getElementById('player-name-display').innerText = players[currentPlayerIndex].name + " 的回合"; updateStatusBar();
+                    let shuffledVocab = [...vocabPool].sort(() => 0.5 - Math.random());
+                    wizardTargetVocab = shuffledVocab[0]; witchTargetVocab = shuffledVocab[1];
+                    document.getElementById('wizard-target').innerText = wizardTargetVocab.zh;
+                    document.getElementById('witch-target').innerText = witchTargetVocab.zh;
+                    buildDropPool(coinsPerPlayer);
+                }
+
+                function buildDropPool(totalCoins) {
+                    dropPool = []; const loops = totalCoins / 5;
+                    for(let i = 0; i < loops; i++) {
+                        let batch = [ wizardTargetVocab, witchTargetVocab, getRandomVocab(), getRandomVocab(), getRandomVocab() ];
+                        batch.sort(() => 0.5 - Math.random()); dropPool = dropPool.concat(batch);
+                    }
+                }
+
+                function updateStatusBar() { document.getElementById('coins-left').innerText = currentCoins; document.getElementById('score').innerText = score; }
+
+                function insertCoin() {
+                    if (isAnimating || currentCoins <= 0 || coinInserted) return;
+                    coinInserted = true;
+                    const coin = document.getElementById('coin');
+                    coin.classList.remove('hint'); coin.classList.add('insert');
+                }
+
+                function playGacha() {
+                    if (isAnimating || !coinInserted) return; isAnimating = true;
+                    const handle = document.getElementById('handle');
+                    handle.classList.add('spin');
+                    setTimeout(() => { showCapsule(); }, 800);
+                }
+
+                function showCapsule() {
+                    if(dropPool.length > 0) currentCapsuleVocab = dropPool.pop(); else currentCapsuleVocab = getRandomVocab();
+                    const ballEl = document.getElementById('capsule-text');
+                    ballEl.innerText = currentCapsuleVocab.jp; ballEl.classList.remove(...ballColors);
+                    ballEl.classList.add(ballColors[Math.floor(Math.random() * ballColors.length)]);
+                    document.getElementById('result-overlay').classList.remove('hidden');
+                }
+
+                function checkAnswer(choice) {
+                    let isCorrect = false;
+                    if (choice === 'wizard' && currentCapsuleVocab.jp === wizardTargetVocab.jp) isCorrect = true;
+                    else if (choice === 'witch' && currentCapsuleVocab.jp === witchTargetVocab.jp) isCorrect = true;
+                    else if (choice === 'fairy' && currentCapsuleVocab.jp !== wizardTargetVocab.jp && currentCapsuleVocab.jp !== witchTargetVocab.jp) isCorrect = true;
+
+                    const targetEmoji = document.getElementById('emoji-' + choice), actionButtons = document.querySelectorAll('.action-row .btn');
+                    actionButtons.forEach(btn => btn.style.pointerEvents = 'none');
+                    if (isCorrect) { score++; targetEmoji.classList.add('glow-effect'); } else { targetEmoji.classList.add('shake-effect'); }
+
+                    setTimeout(() => {
+                        targetEmoji.classList.remove('glow-effect', 'shake-effect'); actionButtons.forEach(btn => btn.style.pointerEvents = 'auto');
+                        currentCoins--; updateStatusBar(); resetMachine();
+                        if (currentCoins <= 0) { setTimeout(handleTurnEnd, 500); }
+                    }, 1200);
+                }
+
+                function resetMachine() {
+                    document.getElementById('result-overlay').classList.add('hidden');
+                    const handle = document.getElementById('handle'); handle.style.transition = 'none'; handle.classList.remove('spin'); setTimeout(() => { handle.style.transition = 'transform 0.8s ease-in-out'; }, 50);
+                    const coin = document.getElementById('coin'); coin.style.transition = 'none'; coin.classList.remove('insert'); setTimeout(() => { coin.style.transition = 'all 0.8s ease-in-out'; if(currentCoins > 0) { coin.classList.add('hint'); coinInserted = false; } }, 50);
+                    isAnimating = false;
+                }
+
+                function handleTurnEnd() {
+                    players[currentPlayerIndex].score = score; currentPlayerIndex++;
+                    if (currentPlayerIndex < players.length) { alert(`【回合結束】\n成功分對了 ${score} 顆能量球！\n請交接給下一位玩家：${players[currentPlayerIndex].name}`); startPlayerTurn(); } 
+                    else { showLeaderboard(); }
+                }
+
+                function showLeaderboard() {
+                    document.getElementById('end-screen').classList.remove('hidden');
+                    let sorted = [...players].sort((a, b) => b.score - a.score), html = `<table><tr><th>名次</th><th>玩家</th><th>成功數</th></tr>`;
+                    let rank = 1;
+                    sorted.forEach((p, index) => {
+                        if (index > 0 && p.score < sorted[index - 1].score) rank = index + 1;
+                        let medal = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : "";
+                        html += `<tr><td>${medal} ${rank}</td><td style="font-weight: bold;">${p.name}</td><td style="color: #b19cd9; font-weight: bold;">${p.score}</td></tr>`;
+                    });
+                    html += `</table>`; document.getElementById('final-score-container').innerHTML = html;
+                }
+
+                function syncScores() {
+                    if (window.parent && window.parent.updateScoreFromGame) {
+                        let sorted = [...players].sort((a, b) => b.score - a.score); const points = [7, 5, 3, 1]; let currentRank = 1;
+                        sorted.forEach((p, index) => {
+                            if (index > 0 && p.score < sorted[index - 1].score) currentRank = index + 1;
+                            let scoreToAdd = points[currentRank - 1] || 0; if (p.score === coinsPerPlayer) scoreToAdd += 2;
+                            window.parent.updateScoreFromGame(p.originalIndex, scoreToAdd);
+                        });
+                        alert('成績已結算至大廳計分板！'); document.getElementById('sync-btn').disabled = true;
+                    }
+                }
+            </script>
+        </body>
+        </html>
+    </template>
+
+    <!-- === 命運卡牌 遊戲模組 === -->
+    <template id="tpl-poke">
+        <!DOCTYPE html>
+        <html lang="zh-TW">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>命運單字卡</title>
+            <style>
+                body { margin: 0; padding: 0; font-family: '微軟正黑體', sans-serif; background-color: #fdf6fb; color: #4a4a4a; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; user-select: none; }
+                #app { position: relative; width: 100%; max-width: 600px; height: 100vh; background-color: #ffffff; overflow: hidden; box-shadow: 0 0 20px rgba(177,156,217,0.2); border: 3px solid #f8f0ff; }
+                #player-header { position: absolute; top: 20px; left: 20px; font-size: 20px; font-weight: bold; color: #b19cd9; z-index: 1000; display: none; background: #fff; padding: 5px 15px; border-radius: 20px; border: 2px solid #e0b0ff; }
+                .screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; flex-direction: column; justify-content: center; align-items: center; }
+                .screen.active { display: flex; }
+                h1 { margin-bottom: 30px; color: #b19cd9; text-shadow: 1px 1px 0 #fff; }
+                .btn-pool { background: #e0b0ff; border: 2px solid #fff; padding: 15px 40px; font-size: 24px; font-weight: bold; color: #fff; border-radius: 30px; margin: 10px; cursor: pointer; box-shadow: 0 5px 15px rgba(177,156,217,0.3); transition: 0.2s; }
+                .btn-pool:hover { background: #b19cd9; transform: scale(1.05); }
+                
+                /* 純 CSS 卡牌區 */
+                #carousel-container { width: 100%; height: 60%; display: flex; align-items: center; justify-content: center; position: relative; }
+                .css-pack { position: absolute; transition: all 0.3s ease-out; cursor: pointer; width: 140px; height: 220px; background: linear-gradient(135deg, #e6e6fa, #b19cd9); border-radius: 12px; border: 4px solid #fff; display: flex; justify-content: center; align-items: center; font-size: 60px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+                
+                .nav-btn { position: absolute; top: 50%; transform: translateY(-50%); background-color: #fff; border: 2px solid #b19cd9; border-radius: 50%; width: 50px; height: 50px; font-size: 24px; color: #b19cd9; cursor: pointer; z-index: 20; box-shadow: 0 4px 8px rgba(177,156,217,0.2); display: flex; justify-content: center; align-items: center; transition: 0.2s; }
+                .nav-btn:active { transform: translateY(-50%) scale(0.9); } .nav-btn:hover { background-color: #fdf6fb; } .btn-left { left: 20px; } .btn-right { right: 20px; } .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+                .instruction { position: absolute; bottom: 10%; font-size: 20px; color: #9370db; animation: pulse 1.5s infinite; font-weight: bold; }
+                @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+                
+                /* 翻牌動畫區 */
+                .flip-container { perspective: 1000px; width: 300px; height: 420px; display: none; }
+                .flipper { width: 100%; height: 100%; position: relative; transition: transform 0.8s; transform-style: preserve-3d; }
+                .flip-container.flip .flipper { transform: rotateY(180deg) scale(1.1); }
+                .front, .back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 15px; border: 5px solid #fff; box-shadow: 0 10px 30px rgba(177,156,217,0.4); display: flex; justify-content: center; align-items: center; flex-direction: column; }
+                .front { background: linear-gradient(135deg, #e6e6fa, #b19cd9); font-size: 100px; }
+                .back { background: #fdf6fb; transform: rotateY(180deg); color: #4a4a4a; }
+                .card-jp { font-size: 60px; font-weight: bold; margin-bottom: 10px; color: #9370db; text-align: center; word-break: break-all; padding: 0 15px;}
+                .card-kana { font-size: 24px; color: #b19cd9; background: #fff; padding: 5px 15px; border-radius: 20px; border: 1px solid #e6e6fa; }
+
+                .btn-group { display: flex; width: 100%; justify-content: space-around; gap: 15px; margin-top: 30px; padding: 0 20px; box-sizing: border-box; }
+                .btn-choice { flex: 1; padding: 15px 10px; font-size: 20px; font-weight: bold; border: 2px solid #b19cd9; border-radius: 10px; cursor: pointer; color: #9370db; background: white; transition: 0.2s; box-shadow: 0 4px 6px rgba(177,156,217,0.1); }
+                .btn-choice:hover { background-color: #e0b0ff; color: white; }
+                #combo-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(253, 246, 251, 0.9); z-index: 100; display: none; justify-content: center; align-items: center; flex-direction: column; }
+                .combo-text { color: #b19cd9; font-size: 42px; font-weight: bold; text-shadow: 2px 2px 0px #fff; animation: zoomAndGlow 1.8s ease-in-out forwards; }
+                @keyframes zoomAndGlow { 0% { transform: scale(0.1); opacity: 0; } 30% { transform: scale(1.2); opacity: 1; } 70% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+                #result-text { font-size: 28px; line-height: 1.6; text-align: center; color: #4a4a4a; }
+                .highlight { color: #9370db; font-size: 36px; font-weight: bold; }
+                table { width: 100%; border-collapse: collapse; box-shadow: 0 4px 10px rgba(177,156,217,0.1); border-radius: 10px; overflow: hidden;}
+                th, td { padding: 12px; text-align: center; font-size: 18px; border-bottom: 1px solid #f8f0ff;}
+                th { background: #b19cd9; color: white; }
+            </style>
+        </head>
+        <body>
+        <div id="app">
+            <div id="player-header"></div>
+            <div id="screen-select" class="screen active">
+                <h1>選擇挑戰長度</h1>
+                <button class="btn-pool" onclick="startGame(6)">挑戰 6 張</button>
+                <button class="btn-pool" onclick="startGame(10)">挑戰 10 張</button>
+            </div>
+
+            <div id="screen-carousel" class="screen">
+                <button class="nav-btn btn-left" id="btn-prev" onclick="movePack(-1)">&#10094;</button>
+                <div id="carousel-container"></div>
+                <button class="nav-btn btn-right" id="btn-next" onclick="movePack(1)">&#10095;</button>
+                <div class="instruction">左右挑選命運卡，點擊開啟！</div>
+            </div>
+
+            <div id="screen-cards" class="screen">
+                <h2 id="card-counter" style="color: #b19cd9; margin-bottom: 15px;">第 1 張</h2>
+                
+                <div class="flip-container" id="flip-card">
+                    <div class="flipper">
+                        <div class="front">🎴</div>
+                        <div class="back">
+                            <div class="card-jp" id="card-jp">單字</div>
+                            <div class="card-kana" id="card-kana">kana</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group" id="choice-buttons" style="opacity: 0; transition: opacity 0.5s;"></div>
+            </div>
+
+            <div id="combo-overlay"><div class="combo-text">🌟 全對達成！ 🌟</div></div>
+
+            <div id="screen-result" class="screen">
+                <h1>冒險結算</h1>
+                <div id="result-text"></div>
+                <div id="result-actions" style="margin-top: 40px; display: flex; gap: 15px;"></div>
+            </div>
+
+            <div id="screen-final-rank" class="screen">
+                <h1 style="margin-bottom: 15px;">🏆 最終排行榜 🏆</h1>
+                <div id="final-rank-board" style="width: 80%; max-width: 400px; background: white;"></div>
+                <div style="display: flex; gap: 15px; margin-top: 30px;">
+                    <button class="btn-pool" style="font-size: 18px; padding: 10px 20px;" onclick="location.reload()">重新開始</button>
+                    <button class="btn-pool" id="sync-btn" style="font-size: 18px; padding: 10px 20px; background: #9370db;" onclick="syncScores()">上傳成績</button>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            const vocabPool = window.parent.globalVocab;
+            let totalRounds = 6, cardCount = 0, correctCount = 0, consecutiveCorrect = 0, totalScore = 0, activePackIndex = 3, packs = [];
+            let playersData = [], currentPlayerIndex = 0;
+
+            function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+
+            function startGame(rounds) {
+                totalRounds = rounds;
+                if (window.parent && window.parent.getHubMode) {
+                    let numPlayers = window.parent.getHubMode() === 1 ? 2 : window.parent.getHubMode();
+                    let pNames = window.parent.getPlayerNames(); playersData = [];
+                    for(let i=0; i<numPlayers; i++) playersData.push({ id: i, name: pNames[i] || `玩家 ${i+1}`, score: 0, correctCount: 0 });
+                } else { playersData = [{id:0, name:'玩家1', score:0, correctCount:0}]; }
+                currentPlayerIndex = 0; startPlayerTurn();
+            }
+
+            function startPlayerTurn() {
+                cardCount = 0; correctCount = 0; consecutiveCorrect = 0; totalScore = 0;
+                document.getElementById('player-header').style.display = 'block'; document.getElementById('player-header').innerText = `${playersData[currentPlayerIndex].name} 的回合`;
+                initCarousel(); showScreen('screen-carousel');
+            }
+
+            function initCarousel() {
+                const container = document.getElementById('carousel-container'); container.innerHTML = ''; packs = []; activePackIndex = 3; 
+                for (let i = 0; i < 7; i++) {
+                    let el = document.createElement('div'); el.className = 'css-pack'; el.innerText = '🎴';
+                    el.addEventListener('click', () => { if (i === activePackIndex) confirmPack(); else { activePackIndex = i; renderCarousel(); } });
+                    container.appendChild(el); packs.push(el);
+                }
+                renderCarousel();
+            }
+
+            function movePack(direction) { activePackIndex += direction; if (activePackIndex < 0) activePackIndex = 0; if (activePackIndex >= 7) activePackIndex = 6; renderCarousel(); }
+
+            function renderCarousel() {
+                packs.forEach((pack, index) => {
+                    let diff = index - activePackIndex, offset = diff * 80, scale = index === activePackIndex ? 1.3 : 0.85, zIndex = 10 - Math.abs(diff), opacity = Math.abs(diff) > 3 ? 0 : 1;
+                    pack.style.transform = `translateX(${offset}px) scale(${scale})`; pack.style.zIndex = zIndex; pack.style.opacity = opacity; pack.style.filter = index === activePackIndex ? 'brightness(1.0)' : 'brightness(0.7)';
+                });
+                document.getElementById('btn-prev').disabled = (activePackIndex === 0); document.getElementById('btn-next').disabled = (activePackIndex === 6);
+            }
+
+            function confirmPack() { 
+                showScreen('screen-cards'); 
+                const flipCard = document.getElementById('flip-card');
+                const btns = document.getElementById('choice-buttons');
+                flipCard.style.display = 'block';
+                flipCard.classList.remove('flip');
+                btns.style.opacity = '0';
+                setTimeout(nextCard, 500);
+            }
+
+            function nextCard() {
+                if (cardCount >= totalRounds) { calculateAndShowResult(); return; }
+                cardCount++; document.getElementById('card-counter').innerText = `第 ${cardCount} / ${totalRounds} 張`;
+                
+                let correctWord = vocabPool[Math.floor(Math.random() * vocabPool.length)];
+                let wrongWord = vocabPool[Math.floor(Math.random() * vocabPool.length)];
+                while(wrongWord.zh === correctWord.zh) wrongWord = vocabPool[Math.floor(Math.random() * vocabPool.length)];
+
+                document.getElementById('card-jp').innerText = correctWord.jp;
+                document.getElementById('card-kana').innerText = correctWord.kana;
+                
+                let btnHtml = "";
+                if (Math.random() > 0.5) {
+                    btnHtml = `<button class="btn-choice" onclick="answerCard(true)">${correctWord.zh}</button><button class="btn-choice" onclick="answerCard(false)">${wrongWord.zh}</button>`;
+                } else {
+                    btnHtml = `<button class="btn-choice" onclick="answerCard(false)">${wrongWord.zh}</button><button class="btn-choice" onclick="answerCard(true)">${correctWord.zh}</button>`;
+                }
+                document.getElementById('choice-buttons').innerHTML = btnHtml;
+
+                const flipCard = document.getElementById('flip-card');
+                flipCard.classList.remove('flip');
+                
+                setTimeout(() => { 
+                    flipCard.classList.add('flip'); 
+                    setTimeout(() => { document.getElementById('choice-buttons').style.opacity = '1'; }, 600);
+                }, 100);
+            }
+
+            function answerCard(isCorrect) {
+                document.getElementById('choice-buttons').style.opacity = '0';
+                if (isCorrect) {
+                    correctCount++; consecutiveCorrect++; totalScore += 10;
+                    if (cardCount === totalRounds && consecutiveCorrect === totalRounds) { playComboEffect(); return; }
+                } else { consecutiveCorrect = 0; }
+                setTimeout(() => {
+                    const flipCard = document.getElementById('flip-card');
+                    flipCard.classList.remove('flip');
+                    setTimeout(nextCard, 500);
+                }, 400);
+            }
+
+            function playComboEffect() {
+                const overlay = document.getElementById('combo-overlay'), comboText = document.querySelector('.combo-text');
+                overlay.style.display = 'flex'; comboText.style.animation = 'none'; comboText.offsetHeight; comboText.style.animation = null;
+                setTimeout(() => { 
+                    overlay.style.display = 'none'; 
+                    const flipCard = document.getElementById('flip-card');
+                    flipCard.classList.remove('flip');
+                    setTimeout(nextCard, 500);
+                }, 1800);
+            }
+
+            function calculateAndShowResult() {
+                document.getElementById('flip-card').style.display = 'none';
+                showScreen('screen-result'); playersData[currentPlayerIndex].score = totalScore; playersData[currentPlayerIndex].correctCount = correctCount;
+                let btnHtml = currentPlayerIndex < playersData.length - 1 ? `<button class="btn-pool" onclick="nextPlayer()" style="font-size:18px;">下一位挑戰者</button>` : `<button class="btn-pool" onclick="showFinalRank()" style="font-size:18px;">查看最終榜單</button>`;
+                document.getElementById('result-text').innerHTML = `<h3 style="color: #9370db; margin-bottom: 20px;">${playersData[currentPlayerIndex].name} 的紀錄</h3>成功判讀： <span class="highlight">${correctCount}</span> 張<br><br>獲得積分： <span class="highlight">${totalScore}</span> 分`;
+                document.getElementById('result-actions').innerHTML = btnHtml;
+            }
+
+            function nextPlayer() { currentPlayerIndex++; startPlayerTurn(); }
+
+            function showFinalRank() {
+                document.getElementById('player-header').style.display = 'none'; showScreen('screen-final-rank');
+                let sorted = [...playersData].sort((a, b) => b.score - a.score), html = `<table><tr><th>名次</th><th>玩家</th><th>積分</th></tr>`;
+                let rank = 1;
+                sorted.forEach((p, index) => {
+                    if (index > 0 && p.score < sorted[index-1].score) rank = index + 1;
+                    let medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank;
+                    html += `<tr><td>${medal}</td><td style="font-weight: bold;">${p.name}</td><td style="color:#b19cd9; font-weight:bold;">${p.score}</td></tr>`;
+                });
+                html += `</table>`; document.getElementById('final-rank-board').innerHTML = html;
+            }
+
+            function syncScores() {
+                if (window.parent && window.parent.updateScoreFromGame) {
+                    let sorted = [...playersData].sort((a, b) => b.score - a.score); const points = [7, 5, 3, 1]; let currentRank = 1;
+                    sorted.forEach((p, index) => {
+                        if (index > 0 && p.score < sorted[index-1].score) currentRank = index + 1;
+                        let scoreToAdd = points[currentRank - 1] || 0; if (p.correctCount === totalRounds) scoreToAdd += 2;
+                        window.parent.updateScoreFromGame(p.id, scoreToAdd);
+                    });
+                    alert('成績已結算至大廳計分板！'); document.getElementById('sync-btn').disabled = true;
+                }
+            }
+        </script>
+        </body>
+        </html>
+    </template>
+
+    <script>
+        let rpgPartySize = 1;
+        let sbNames = ['特訓者1'];
+        let sbScores = [0];
+
+        window.updateScoreFromGame = function(playerIndex, scoreToAdd) {
+            if (playerIndex >= 0 && playerIndex < sbScores.length) {
+                sbScores[playerIndex] += scoreToAdd;
+                const scoreEl = document.getElementById(`score-val-${playerIndex}`);
+                if (scoreEl) scoreEl.innerText = sbScores[playerIndex];
+            }
+        };
+
+        window.getPlayerNames = function() { return sbNames; };
+        window.getHubMode = function() { return rpgPartySize; };
+
+        function openEditHero(index) {
+            let newName = prompt('請輸入修改後的名稱：', sbNames[index]);
+            if (newName && newName.trim() !== '') {
+                sbNames[index] = newName.trim();
+                renderScoreboard();
+            }
+        }
+
+        function openAddHero() {
+            let newName = prompt('請輸入新加入的特訓者稱呼：');
+            if (newName && newName.trim() !== '') {
+                sbNames.push(newName.trim());
+                sbScores.push(0);
+                rpgPartySize = sbNames.length;
+                renderScoreboard();
+            }
+        }
+
+        function renderScoreboard() {
+            const container = document.getElementById('score-cards');
+            container.innerHTML = '';
+            
+            for(let i=0; i<sbNames.length; i++) {
+                const card = document.createElement('div');
+                card.className = 'score-card';
+                card.innerHTML = `
+                <div class="score-header">
+                    <div class="player-name-display">${sbNames[i]}</div>
+                    <span class="edit-btn" onclick="openEditHero(${i})" title="修改名稱">✎</span>
+                </div>
+                <div class="score-body">
+                    <button class="score-btn" onclick="updateScore(${i},-1)">-</button>
+                    <div class="score-val" id="score-val-${i}">${sbScores[i]}</div>
+                    <button class="score-btn" onclick="updateScore(${i},1)">+</button>
+                </div>`;
+                container.appendChild(card);
+            }
+
+            const addBtn = document.createElement('button');
+            addBtn.className = 'add-hero-btn';
+            addBtn.innerHTML = '➕ 新增特訓者成員';
+            addBtn.onclick = openAddHero;
+            container.appendChild(addBtn);
+        }
+
+        function updateScore(i, d) {
+            sbScores[i]+=d;
+            document.getElementById(`score-val-${i}`).innerText = sbScores[i];
+        }
+        
+        function resetScores() {
+            if(confirm("確定要將分數歸零嗎？")) {
+                sbScores = Array(sbScores.length).fill(0);
+                renderScoreboard();
+            }
+        }
+
+        function launchGame(id) {
+            const f = document.getElementById('game-frame');
+            f.removeAttribute('src');
+            const template = document.getElementById('tpl-' + id);
+            if(template) {
+                f.srcdoc = template.innerHTML;
+            } else {
+                alert('找不到對應的遊戲模組！');
+                return;
+            }
+            document.getElementById('hub-screen').style.display = 'none';
+            document.getElementById('player-screen').style.display = 'block';
+        }
+
+        function exitGame() {
+            document.getElementById('game-frame').src = 'about:blank';
+            document.getElementById('game-frame').removeAttribute('srcdoc');
+            document.getElementById('player-screen').style.display = 'none';
+            document.getElementById('hub-screen').style.display = 'flex';
+        }
+
+        window.onload = renderScoreboard;
+    </script>
+</body>
+</html>
